@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:os="http://www.mulesoft.org/schema/mule/os" xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/current/mule-os.xsd">
+	<flow name="get-books-sapi-client-flow" doc:id="89b44953-7388-447e-b7a2-f5eb517274f1" >
+		<logger level="INFO" doc:name="Log SAPI request" doc:id="378cfb80-fecb-4772-a027-1e74921a21ae" message="Consultando Books SAPI"/>
+		<set-variable value='#[do {&#10;    import * from dw::core::URL&#10;    ---&#10;    "/api/books?q=" ++ encodeURIComponent(vars.searchQuery as String)&#10;}]' doc:name="Set Variable" doc:id="babfee35-97d6-4c15-b5b7-f21024d6ec87" variableName="requestPath"/>
+		<http:request method="GET" doc:name="Request" doc:id="202e01d1-162a-48a4-87de-61f0af5cbfc1" config-ref="Books_SAPI_Request_config" path="#[vars.requestPath]"/>
+		<logger level="INFO" doc:name="Check local book from SAPI" doc:id="6f519c6c-f3e9-4c70-88a0-94710d63e3a8" message='Libros LOCAL recibidos por PAPI: #[sizeOf((payload.docs default []) filter ((book) -&gt; ((book.key default "") as String) startsWith "/works/LOCAL"))]'/>
+	</flow>
+	<flow name="get-books-by-author-sapi-client-flow" doc:id="0e8567f9-6f05-4d7f-999f-33f664d1e478" >
+		<logger level="INFO" doc:name="Log author SAPI request" doc:id="97020edb-762a-419d-9408-1c5219319891" message="Consultando Books SAPI por autor"/>
+		<set-variable value='#[do {&#10;    import * from dw::core::URL&#10;    ---&#10;    "/api/authors/" ++ encodeURIComponent(vars.author as String)&#10;}]' doc:name="Set requestPath" doc:id="ab631858-11bb-4c05-ad3f-461c45e49ea5" variableName="requestPath"/>
+		<http:request method="GET" doc:name="Request" doc:id="f81b8232-a751-428a-8186-10f9efbb19bd" config-ref="Books_SAPI_Request_config" path="#[vars.requestPath]"/>
+	</flow>
+	<flow name="get-books-statistics-sapi-client-flow" doc:id="bf6fc59d-87ec-45cc-83cb-a3c40fae1f90" >
+		<logger level="INFO" doc:name="Log statistics SAPI request" doc:id="0743d65a-9777-43bd-9364-c3fc207b0cc8" message="Consultando Books SAPI para estadísticas. q: #[vars.q]"/>
+		<set-variable value='#[do {&#10;    import * from dw::core::URL&#10;    ---&#10;    "/api/books/statistics?q=" ++ encodeURIComponent(vars.q as String)&#10;}]' doc:name="Set requestPath" doc:id="873b3797-8c28-459d-a34b-c18dab698b18" variableName="requestPath"/>
+		<http:request method="GET" doc:name="Request" doc:id="56c27aa2-dfa4-4c80-b1ed-fa1523a58701" config-ref="Books_SAPI_Request_config" path="#[vars.requestPath]"/>
+	</flow>
+	<flow name="create-book-sapi-client-flow" doc:id="6e7b7935-7f81-410f-bf42-c284afdd76b8" >
+		<logger level="INFO" doc:name="Log Create Book SAPI Request" doc:id="57d0852a-0fce-4aa0-b310-c0c07f3d5c95" message="Enviando libro a Books SAPI. bookId: #[payload.bookId default 'N/A']"/>
+		<http:request method="POST" doc:name="Request" doc:id="b8c5f8bf-4372-4595-968f-1ca2a9ec14a0" config-ref="Books_SAPI_Request_config" path="/api/books"/>
+	</flow>
+</mule>

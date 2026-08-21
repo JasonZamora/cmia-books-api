@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd">
+	<flow name="get-books-papi-client-flow" doc:id="168ace25-c271-445a-a4fb-2e9a52daadd6" >
+		<logger level="INFO" doc:name="Log PAPI request" doc:id="dc2ccaab-e9ff-42ac-b151-4f568ffc1e50" message="Consultando Books PAPI"/>
+		<set-variable value='#[do {&#10;    import * from dw::core::URL&#10;    ---&#10;    "/api/books?q=" ++ encodeURIComponent(vars.searchQuery as String)&#10;}]' doc:name="Set requestPath" doc:id="97db1609-d394-4c14-930f-fbee3b6daf05" variableName="requestPath"/>
+		<http:request method="GET" doc:name="Request" doc:id="914d3eab-2cde-4c70-baba-e3f330b3f6ad" config-ref="Books_PAPI_Request_config" path="#[vars.requestPath]"/>
+	</flow>
+	<flow name="get-books-by-author-papi-client-flow" doc:id="0b8d442a-398c-498a-9832-bafd875dc48f" >
+		<logger level="INFO" doc:name="Log author PAPI request" doc:id="7bf43c0f-230e-452c-a82e-f6c7bc6b51cc" message="Consultando Books PAPI por autor"/>
+		<set-variable value='#[do {&#10;    import * from dw::core::URL&#10;    ---&#10;    "/api/authors/" ++ encodeURIComponent(vars.author as String)&#10;}]' doc:name="Set requestPath" doc:id="60908d29-9f3d-49ac-bf5a-c8c363688567" variableName="requestPath"/>
+		<http:request method="GET" doc:name="Request" doc:id="7c3bf983-277b-41e2-9771-6fb1164fb633" config-ref="Books_PAPI_Request_config" path="#[vars.requestPath]"/>
+	</flow>
+	<flow name="get-books-statistics-papi-client-flow" doc:id="8b4fa36f-f24e-4a24-946f-fcec382629e8" >
+		<logger level="INFO" doc:name="Logger" doc:id="e30f31db-e46b-404f-bedf-63876cc26bac" message="Consultando Books PAPI para estadísticas. q: #[vars.q]"/>
+		<set-variable value='#[do {&#10;    import * from dw::core::URL&#10;    ---&#10;    "/api/books/statistics?q=" ++ encodeURIComponent(vars.q as String)&#10;}]' doc:name="Set requestPath" doc:id="8f3ebc51-4180-4978-ab08-a0d47fd8f77c" variableName="requestPath"/>
+		<http:request method="GET" doc:name="Request" doc:id="195d605d-9fa1-4e4e-bf9f-136eaaed343f" config-ref="Books_PAPI_Request_config" path="#[vars.requestPath]"/>
+	</flow>
+	<flow name="create-book-papi-client-flow" doc:id="34f73c54-fd75-437e-a42d-bd47dd947533" >
+		<logger level="INFO" doc:name="Log Create Book PAPI Request" doc:id="4e40dd4f-6a17-4f41-9b42-7f560ce7513e" message="Enviando libro a Books PAPI. bookId: #[payload.bookId default 'N/A']"/>
+		<http:request method="POST" doc:name="Request" doc:id="972b5610-044d-4dbc-8a77-6b53fd3c8c26" config-ref="Books_PAPI_Request_config" path="/api/books"/>
+	</flow>
+</mule>

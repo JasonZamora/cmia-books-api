@@ -1,0 +1,11 @@
+http:
+  port: "8084"
+
+papi:
+  protocol: "HTTP"
+  host: "localhost"
+  port: "8082"
+
+auth:
+  client_id: "test"
+  client_secret: "test"

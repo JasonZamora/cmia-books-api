@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd">
+	<flow name="get-books-orchestrator-flow" doc:id="e1a4303e-588a-4a75-8626-ac288ee4aa27" >
+		<flow-ref doc:name="Flow Reference" doc:id="b9bd389f-0a4f-4646-8eff-749a0577f610" name="get-books-papi-client-flow"/>
+	</flow>
+	<flow name="get-books-by-author-orchestrator-flow" doc:id="48d509a3-92fa-4eab-9358-00e8e30b1e21" >
+		<flow-ref doc:name="Flow Reference" doc:id="51e87ba1-3423-4a0d-b5e2-0bdbc051ed41" name="get-books-by-author-papi-client-flow"/>
+	</flow>
+	<flow name="get-books-statistics-orchestrator-flow" doc:id="726a9541-9c3d-4234-823f-b1e54ba8cd9e" >
+		<flow-ref doc:name="Flow Reference" doc:id="e6c4aaca-2e91-4331-b155-0c820045c20d" name="get-books-statistics-papi-client-flow"/>
+	</flow>
+	<flow name="create-book-orchestrator-flow" doc:id="79165255-11c1-4b39-9a7e-ee5cbf910edf" >
+		<logger level="INFO" doc:name="Log Create Book Orchestrator" doc:id="af1c37e0-8fb8-4dc8-b0d8-d158328ebdef" message="Orquestando creación de libro desde XAPI. bookId: #[payload.bookId default 'N/A']"/>
+		<flow-ref doc:name="Flow Reference" doc:id="00a9ed9d-d168-4a0f-a54c-43f5a14aaa90" name="create-book-papi-client-flow"/>
+	</flow>
+</mule>

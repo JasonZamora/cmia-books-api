@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd">
+	<sub-flow name="get-books-handler-flow" doc:id="8e63a2d1-3e18-45e0-a303-15baf2ce7345" >
+		<logger level="INFO" doc:name="Logger" doc:id="0e157106-8c27-427f-9e6a-54208848019a" />
+		<set-variable value="#[attributes.headers.client_id]" doc:name="Set Variable" doc:id="88efde0d-4df2-4568-ace7-d2f0f3864e67" variableName="clientId"/>
+		<set-variable value="#[attributes.headers.client_secret]" doc:name="Set Variable" doc:id="41357ff6-e848-4e3f-864c-e8af521b7290" variableName="clientSecret"/>
+		<set-variable value="#[attributes.queryParams.q]" doc:name="Set searchQuery" doc:id="6d4d5900-6fa0-4181-a8d7-d60c56862dfb" variableName="searchQuery"/>
+		<choice doc:name="Choice" doc:id="cb449b26-1f42-47e7-bfd6-88ab1be451c7" >
+			<when expression="#[vars.clientId == p('auth.client_id') and vars.clientSecret == p('auth.client_secret')]">
+				<flow-ref doc:name="Flow Reference" doc:id="28a42805-235e-4f28-812b-17b8a512659d" name="get-books-orchestrator-flow"/>
+			</when>
+			<otherwise >
+				<raise-error doc:name="Raise error" doc:id="99ead1a0-8fce-4c5a-9912-cd093ced23af" type="APP:UNAUTHORIZED" description="Invalid client credentials"/>
+			</otherwise>
+		</choice>
+	</sub-flow>
+	<sub-flow name="get-books-by-author-handler-flow" doc:id="127263a8-794e-4de0-bcb5-db6a511b817d" >
+		<set-variable value="#[attributes.headers.client_id]" doc:name="Set clientId" doc:id="f984c7bd-5490-41d4-ae66-833a99e3c754" variableName="clientId"/>
+		<set-variable value="#[attributes.uriParams.author]" doc:name="Set author" doc:id="db42abda-fe56-40b5-9d7a-7e680ff11721" variableName="author"/>
+		<set-variable value="#[attributes.headers.client_secret]" doc:name="Set clientSecret" doc:id="8898a004-d9e0-4a4f-a68b-e117b07defa7" variableName="clientSecret"/>
+		<logger level="INFO" doc:name="Logger" doc:id="783b70e0-a091-41eb-abc0-3f8b0d097108" message="clientId recibido: #[vars.clientId] | clientSecret recibido: #[vars.clientSecret] | clientId esperado: #[p('auth.client_id')] | clientSecret esperado: #[p('auth.client_secret')]"/>
+		<choice doc:name="Choice" doc:id="20c2c4b9-1b48-454e-ae99-1d5bc5b0b215" >
+			<when expression="#[vars.clientId == p('auth.client_id') and vars.clientSecret == p('auth.client_secret')]">
+				<flow-ref doc:name="Flow Reference" doc:id="b58859ca-6cc7-41c1-9e5e-d0d5a6b6e18d" name="get-books-by-author-orchestrator-flow"/>
+			</when>
+			<otherwise >
+				<raise-error doc:name="Raise error" doc:id="29ab8847-199a-4ec8-b1c5-a60f7ac244f6" type="APP:UNAUTHORIZED" description="Invalid client credentials"/>
+			</otherwise>
+		</choice>
+	</sub-flow>
+	<sub-flow name="get-books-statistics-handler-flow" doc:id="b1ff9342-8e46-4df5-b759-178999828718" >
+		<set-variable value="#[attributes.headers.client_id]" doc:name="Set clientId&#10;" doc:id="04d72dea-0e8c-4abd-8094-744c22b707b2" variableName="clientId"/>
+		<set-variable value="#[attributes.headers.client_secret]" doc:name="Set clientSecret&#10;" doc:id="cff000c8-28d5-4960-88b2-2c5ef2cd799e" variableName="clientSecret"/>
+		<set-variable value="#[attributes.queryParams.q]" doc:name="Set q&#10;" doc:id="ce7b33c5-a10f-4a54-b25c-5a61fc1c8e6b" variableName="q"/>
+		<choice doc:name="Choice" doc:id="02625e83-7db9-481f-9c5b-ddc29196f978" >
+			<when expression="#[vars.clientId == p('auth.client_id') and vars.clientSecret == p('auth.client_secret')]">
+				<flow-ref doc:name="Flow Reference" doc:id="397c7cbb-6e33-46f9-bf69-892a63e74c44" name="get-books-statistics-orchestrator-flow"/>
+			</when>
+			<otherwise >
+				<raise-error doc:name="Raise error" doc:id="a616812b-33fd-4da6-a2fd-67156296628c" type="APP:UNAUTHORIZED" description="Invalid client credentials"/>
+			</otherwise>
+		</choice>
+	</sub-flow>
+	<flow name="create-book-handler-flow" doc:id="61bbd25d-95bb-4a87-8a3d-015a85ba28e5" >
+		<logger level="INFO" doc:name="Log Create Book Handler" doc:id="70b5ab1f-9a14-4928-963d-bf0f10432dbc" message="Procesando creación de libro en XAPI. bookId: #[payload.bookId default 'N/A']"/>
+		<set-variable value="#[attributes.headers.client_id]" doc:name="Set clientId&#10;" doc:id="9f1e13e1-bf83-4791-a10a-b752adff461e" variableName="clientId"/>
+		<set-variable value="#[attributes.headers.client_secret]" doc:name="Set clientSecret&#10;" doc:id="9d2a4e16-3027-460a-b808-c966752cbb66" variableName="clientSecret"/>
+		<logger level="INFO" doc:name="Logger" doc:id="ab5777b4-57e2-4f04-8be4-d8f0e4fdfc07" message="clientId recibido=[#[vars.clientId]] | clientSecret recibido=[#[vars.clientSecret]] | clientId esperado=[#[p('auth.client_id')]] | clientSecret esperado=[#[p('auth.client_secret')]]"/>
+		<choice doc:name="Choice" doc:id="8b55abb0-fb0f-4857-af85-8814aec47aa1" >
+			<when expression="vars.clientId == p('auth.client_id') and vars.clientSecret == p('auth.client_secret')">
+				<flow-ref doc:name="Flow Reference" doc:id="3960d76d-49bd-4ae6-a217-a906f50e48d5" name="create-book-orchestrator-flow"/>
+			</when>
+			<otherwise >
+				<raise-error doc:name="Raise error" doc:id="4fa87841-fe13-4a62-b9a2-d4ea9ed1f807" type="APP:UNAUTHORIZED" description="Invalid client credentials"/>
+			</otherwise>
+		</choice>
+	</flow>
+</mule>

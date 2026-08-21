@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd">
+	<configuration-properties doc:name="Configuration properties" doc:id="476d8c3f-b8f3-4446-bb9a-e8013956793a" file="${env}-properties.yaml" />
+	<http:request-config name="Books_SAPI_Request_config" doc:name="HTTP Request configuration" doc:id="2cb79531-03e0-47fd-b5e6-60bb9a2b0510" >
+		<http:request-connection protocol="${sapi.protocol}" host="${sapi.host}" port="${sapi.port}" />
+	</http:request-config>
+</mule>

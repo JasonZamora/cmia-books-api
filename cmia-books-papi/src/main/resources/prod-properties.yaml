@@ -1,0 +1,4 @@
+sapi:
+  protocol: "HTTPS"
+  host: "cmia-books-sapi-app-n6ck98.5sc6y6-1.usa-e2.cloudhub.io"
+  port: "443"

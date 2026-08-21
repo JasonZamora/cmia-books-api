@@ -1,0 +1,11 @@
+http:
+  port: "8081"
+
+openlibrary:
+  host: "openlibrary.org"
+  port: "443"
+  protocol: "HTTPS"
+
+timeout:
+  connection: "30000"
+  response: "30000"

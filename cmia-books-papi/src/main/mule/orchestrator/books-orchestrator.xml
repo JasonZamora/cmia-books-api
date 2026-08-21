@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<flow name="get-books-orchestrator-flow" doc:id="a8670fea-cff1-4781-b7a3-92aff5d039bb" >
+		<flow-ref doc:name="Flow Reference" doc:id="eee66006-30c3-4626-8371-5ae8a519f858" name="get-books-sapi-client-flow"/>
+		<ee:transform doc:name="Transform Message" doc:id="5c518100-c746-40a5-8e83-c21d1ac0684f" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload.docs map (book) -> {
+    bookId: (book.key default "") replace "/works/" with "",
+    title: book.title default ""
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</flow>
+	<flow name="get-books-by-author-orchestrator-flow" doc:id="cbb120a0-ad56-4fb4-bf97-703245cb2923" >
+		<flow-ref doc:name="Flow Reference" doc:id="fb47ac87-4df2-41e2-a5ae-2d13dfee12dd" name="get-books-by-author-sapi-client-flow"/>
+		<ee:transform doc:name="Transform Message" doc:id="136d66df-e733-4f4f-8da6-4e1a99f6b81c" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+    author: vars.author,
+    books: payload.docs map (book) -> book.title
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</flow>
+	<flow name="get-books-statistics-orchestrator-flow" doc:id="5d84bc02-1d14-4dfc-9ba2-775f1856220c" >
+		<flow-ref doc:name="Flow Reference" doc:id="83ac02f4-57b3-4595-9fac-041c6fb6081f" name="get-books-statistics-sapi-client-flow"/>
+		<ee:transform doc:name="Transform Message" doc:id="7d13ca7a-7841-4cf5-be67-f650bdddd7eb" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+var validDocs = payload.docs filter ((book) -> book.first_publish_year != null)
+var grouped = validDocs groupBy ((book) -> book.first_publish_year as String)
+---
+{
+    years: grouped pluck ((books, year) -> {
+        year: year as Number,
+        count: sizeOf(books)
+    })
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</flow>
+	<flow name="create-book-orchestrator-flow" doc:id="2bb00cc4-66a6-41a8-a1ac-90e55dce7ea6" >
+		<logger level="INFO" doc:name="Log Create Book Orchestrator" doc:id="df7a2427-e031-4116-a43a-3eb6b3974134" message="Orquestando creación de libro. bookId: #[payload.bookId default 'N/A']"/>
+		<flow-ref doc:name="Flow Reference" doc:id="9a0ff290-ed04-4946-a92d-eefe66f0251d" name="create-book-sapi-client-flow"/>
+	</flow>
+</mule>

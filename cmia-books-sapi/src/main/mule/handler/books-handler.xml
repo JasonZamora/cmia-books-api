@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<sub-flow name="get-books-handler-flow" doc:id="5b00d633-dbd3-4713-9104-e75ef616ba80" >
+		<logger level="INFO" doc:name="Log Books Handler" doc:id="33b2ea88-cc4d-4e5d-870a-a4ee40c3114e" message='#["Procesando consulta de libros. q: " ++ (attributes.queryParams.q default "")]'/>
+		<set-variable value="#[attributes.queryParams.q]" doc:name="Set searchQuery" doc:id="81445347-e4e2-4d0c-a09c-0bae9e4abdc8" variableName="searchQuery"/>
+		<flow-ref doc:name="Flow Reference" doc:id="2c568fd1-2e49-4a32-95d3-fee4251e977e" name="get-books-client-flow"/>
+		<flow-ref doc:name="Flow Reference" doc:id="c97ca49f-1df7-47b0-a1b7-f05797d36b1d" name="get-local-books-storage-client-flow" target="localBooks"/>
+		<ee:transform doc:name="Transform Message" doc:id="210d0f50-18f6-4c40-8678-c05698508b9f" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+import * from dw::util::Coercions
+output application/json
+
+var search = lower(vars.searchQuery as String)
+
+var localBooks =
+    (vars.localBooks default {})
+        pluck ((storedBook, key) -> do {
+            var jsonText = toString(storedBook, "UTF-8")
+            var book = read(jsonText, "application/json")
+            ---
+            {
+                key: "/works/" ++ (book.bookId default (key as String)),
+                title: book.title default "",
+                author: book.author default ""
+            }
+        })
+        filter ((book) ->
+            (lower(book.title) contains search)
+            or
+            (lower(book.author) contains search)
+        )
+
+---
+payload ++ {
+    docs: (payload.docs default []) ++ localBooks
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</sub-flow>
+	<sub-flow name="get-books-by-author-handler-flow" doc:id="b5dc574e-aedb-4ecf-bda7-96fd7aeba9cb" >
+		<set-variable value="#[attributes.uriParams.author]" doc:name="Set author" doc:id="ae53e7fb-ee1d-4b84-9fa0-41f37886ea58" variableName="author"/>
+		<flow-ref doc:name="Flow Reference" doc:id="b910c39a-e13c-4aad-9164-5dffacb17ddb" name="get-books-by-author-client-flow"/>
+	</sub-flow>
+	<sub-flow name="get-books-statistics-handler-flow" doc:id="9e0258ea-64a2-42a7-bdae-242ad9103e73" >
+		<set-variable value="#[attributes.queryParams.q]" doc:name="Set q" doc:id="8b472804-a677-4e47-b715-fe36f864dd57" variableName="q"/>
+		<flow-ref doc:name="Flow Reference" doc:id="5f3b6793-037a-4e27-b938-dc22e8731126" name="get-books-statistics-client-flow"/>
+	</sub-flow>
+	<sub-flow name="create-book-handler-flow" doc:id="a594ab66-9dc4-4d41-a09c-0e8ad8d79dc0" >
+		<set-variable value="#[payload.bookId]" doc:name="Set bookId&#10;" doc:id="cbf6bf12-0011-4db7-bac2-ee86ccaf3258" variableName="bookId"/>
+		<flow-ref doc:name="Flow Reference" doc:id="ce9d3544-87d7-4126-a2fc-b75a7d8cef1a" name="create-book-storage-client-flow"/>
+		<ee:transform doc:name="Transform Message" doc:id="79756bf6-bec0-440c-9520-36b7db2607d6" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+    message: "Book created successfully",
+    bookId: vars.bookId
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</sub-flow>
+</mule>

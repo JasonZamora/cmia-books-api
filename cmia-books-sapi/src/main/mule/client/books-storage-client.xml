@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:os="http://www.mulesoft.org/schema/mule/os" xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/current/mule-os.xsd">
+	<flow name="create-book-storage-client-flow" doc:id="f66b6c02-e48e-4467-802d-14f5ff0a4184" >
+		<os:store doc:name="Store" doc:id="c2e12fe9-6b0f-4772-b047-1b4f6ba2d610" key="#[payload.bookId]" >
+			<os:value ><![CDATA[#[{
+    bookId: payload.bookId,
+    title: payload.title,
+    author: payload.author
+}]]]></os:value>
+		</os:store>
+	</flow>
+	<flow name="get-local-books-storage-client-flow" doc:id="668d1880-9148-453b-8ca2-f6b6cdb2b04f" >
+		<os:retrieve-all doc:name="Retrieve all" doc:id="5fc5c7f9-927b-4b13-8462-3f8675644a26" />
+	</flow>
+	<flow name="remove-local-book-storage-client-flow" doc:id="f5364122-99dd-4e55-8acd-0740d46bae45" >
+		<os:remove doc:name="Remove" doc:id="6e8cbad2-a2d6-4a2a-a7dc-b4224386cb14" key='#["LOCAL001"]'/>
+	</flow>
+	<flow name="clear-local-books-storage-flow" doc:id="4f4b0a29-1707-4e8d-8684-821464649712" >
+		<os:clear doc:name="Clear" doc:id="04f5ed5d-fa34-4e7e-967d-0d19c03cece0" />
+	</flow>
+</mule>

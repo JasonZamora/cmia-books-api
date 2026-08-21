@@ -1,0 +1,7 @@
+http:
+  port: "8082"
+
+sapi:
+  protocol: "HTTP"
+  host: "localhost"
+  port: "8081"  

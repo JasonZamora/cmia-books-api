@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:os="http://www.mulesoft.org/schema/mule/os" xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/current/mule-os.xsd">
+	<flow name="get-books-client-flow" doc:id="485605de-e034-4eb0-954b-8fa4cf696035" >
+		<logger level="INFO" doc:name="Logger_request" doc:id="65049bfe-fd19-45d2-9504-7ad5c4df8ceb" message='#["Consultando Open Library. q: " ++&#10;(attributes.queryParams.q default "") ++&#10;", limit: 100"]'/>
+		<set-variable value='#[do {&#10;    import * from dw::core::URL&#10;    ---&#10;    "/search.json?q=" ++ encodeURIComponent(vars.searchQuery as String) ++ "&amp;limit=100&amp;fields=key,title"&#10;}]' doc:name="Set requestPath" doc:id="26aca725-c973-4cbc-a765-7c34d39695bf" variableName="requestPath"/>
+		<http:request method="GET" doc:name="Request" doc:id="3a758efd-eed4-458b-a89d-c3443ec3173d" config-ref="OpenLibrary_Request_config" path="#[vars.requestPath]">
+			<http:body ><![CDATA[payload]]></http:body>
+		</http:request>
+	</flow>
+	<flow name="get-books-by-author-client-flow" doc:id="8f3a9456-3a79-4952-9d88-afe5ebf03ebe" >
+		<logger level="INFO" doc:name="Log author request" doc:id="6061968f-50b4-4f80-9033-24f35a626101" message="Consultando Open Library por autor"/>
+		<set-variable value='#[do {&#10;    import * from dw::core::URL&#10;    ---&#10;    "/search.json?author=" ++ encodeURIComponent(vars.author as String)&#10;}]' doc:name="Set requestPath" doc:id="cb024760-d25c-4f22-8767-397f2c8b4e68" variableName="requestPath"/>
+		<http:request method="GET" doc:name="Request" doc:id="5f393f27-3479-4c7d-8143-5ea90f666b40" config-ref="OpenLibrary_Request_config" path="#[vars.requestPath]"/>
+	</flow>
+	<flow name="get-books-statistics-client-flow" doc:id="c22c7715-7dbc-40c9-8c9d-18c583aefafb" >
+		<logger level="INFO" doc:name="Log statistics request" doc:id="cd3f5992-2b2b-4c3f-9e5a-95eef35b250f" message="Consultando Open Library para estadísticas. q: #[vars.q]"/>
+		<set-variable value='#[do {&#10;    import * from dw::core::URL&#10;    ---&#10;    "/search.json?q=" ++ encodeURIComponent(vars.q as String)&#10;    ++ "&amp;limit=100"&#10;    ++ "&amp;fields=key,title,first_publish_year"&#10;}]' doc:name="Set requestPath" doc:id="be5d538f-5e5b-4766-aaba-3a04034e433c" variableName="requestPath"/>
+		<http:request method="GET" doc:name="Request" doc:id="2c2a33ea-c9ab-447d-9f21-2d6dda9ad3c2" config-ref="OpenLibrary_Request_config" path="#[vars.requestPath]"/>
+	</flow>
+</mule>
